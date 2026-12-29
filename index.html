@@ -2846,7 +2846,7 @@
         if (!res.ok) return [];
         const data = await res.json();
         const rawModels = Array.isArray(data.models) ? data.models : [];
-        const skipRe = /embedding|imagen|veo|tts|aqa|robotics|computer-use|live|native-audio|lyria|banana|image-generation|bisheng|gemma/i;
+        const skipRe = /embedding|imagen|veo|tts|aqa|robotics|computer-use|live|native-audio|lyria|banana|image-generation|bisheng|gemma|deep-research/i;
         const candidates = rawModels
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
           .map(m => String(m.name || '').replace(/^models\//, ''))
@@ -2855,12 +2855,14 @@
         const score = (name) => {
           const n = name.toLowerCase();
           let s = 0;
-          if (n === 'gemini-3.8-flash') s += 1000;
-          if (n.includes('flash')) s += 300;
-          if (n.includes('hydrogen')) s += 260;
-          if (n.includes('pro')) s += 150;
-          if (n.includes('lite')) s += 80;
-          if (n.includes('exp') || n.includes('preview')) s -= 20;
+          if (/^gemini-(1\.|2\.0|2\.5)/.test(n)) s -= 1500;
+          if (n === 'gemini-3.5-flash-lite') s += 1200;
+          if (n === 'gemini-3.8-flash') s += 1100;
+          if (n.includes('flash-lite')) s += 380;
+          else if (n.includes('flash')) s += 320;
+          if (n.includes('hydrogen')) s += 280;
+          if (n.includes('pro')) s += 140;
+          if (n.includes('exp') || n.includes('preview')) s -= 30;
           const ver = n.match(/gemini-(\d+(?:\.\d+)?)/);
           if (ver) s += Math.round(parseFloat(ver[1]) * 100);
           return s;
@@ -2873,27 +2875,48 @@
 
     async function callGeminiAPI(apiKey, parts, jsonMode = false, opts = {}) {
       const timeoutMs = opts.timeoutMs || (jsonMode ? 40000 : 18000);
-      const maxModels = opts.maxModels || 3;
+      const maxModels = opts.maxModels || 8;
       const onModelTry = typeof opts.onModelTry === 'function' ? opts.onModelTry : null;
       const controller = opts.controller || null;
 
-      const baseModels = [
-        state.settings.activeModel,
+      const fallbackModels = [
+        'gemini-3.5-flash-lite',
         'gemini-3.8-flash',
         'gemini-4-hydrogen',
         'gemini-3.5-flash',
-        'gemini-3.0-flash',
-        'gemini-2.5-flash'
-      ].filter(Boolean);
+        'gemini-3.0-flash'
+      ];
 
       const tried = new Set();
-      let queue = [...new Set(baseModels)];
+      let queue = [];
       let discovered = false;
+
+      if (state.settings.activeModel) {
+        queue.push(state.settings.activeModel);
+      } else {
+        discovered = true;
+        const found = await discoverGeminiModels(apiKey, controller);
+        queue.push(...found, ...fallbackModels);
+      }
+
+      queue = [...new Set(queue.filter(Boolean))];
       let lastErr = null;
+      let quotaErr = null;
       let triedCount = 0;
 
-      while (queue.length > 0 && triedCount < maxModels) {
+      while (triedCount < maxModels) {
         if (controller && controller.signal.aborted) throw new Error('분석이 취소되었습니다');
+        if (queue.length === 0) {
+          if (!discovered) {
+            discovered = true;
+            const found = await discoverGeminiModels(apiKey, controller);
+            [...found, ...fallbackModels].forEach(m => {
+              if (m && !tried.has(m) && !queue.includes(m)) queue.push(m);
+            });
+          }
+          if (queue.length === 0) break;
+        }
+
         const model = queue.shift();
         if (!model || tried.has(model)) continue;
         tried.add(model);
@@ -2920,7 +2943,10 @@
               const errMsg = data?.error?.message || `HTTP ${res.status}`;
               lastErr = errMsg;
               if (/API key not valid|API_KEY_INVALID|permission denied/i.test(errMsg)) {
-                throw new Error(errMsg);
+                throw new Error('API 키가 올바르지 않습니다. AI Studio에서 키를 다시 복사해 확인해 주세요.');
+              }
+              if (res.status === 429 || /quota|RESOURCE_EXHAUSTED|rate limit/i.test(errMsg)) {
+                quotaErr = errMsg;
               }
               if (useJsonMime && /responseMimeType|JSON/i.test(errMsg)) {
                 continue;
@@ -2941,18 +2967,15 @@
             lastErr = finishReason ? `응답 비어있음 (${finishReason})` : 'AI 응답이 비어 있습니다';
           } catch (err) {
             lastErr = err?.message || String(err);
-            if (/API key not valid|API_KEY_INVALID|permission denied|취소/i.test(lastErr)) {
+            if (/올바르지 않습니다|API key not valid|API_KEY_INVALID|permission denied|취소/i.test(lastErr)) {
               throw new Error(lastErr);
             }
             break;
           }
         }
-
-        if (queue.length === 0 && !discovered && triedCount < maxModels) {
-          discovered = true;
-          const found = await discoverGeminiModels(apiKey, controller);
-          found.forEach(m => { if (!tried.has(m)) queue.push(m); });
-        }
+      }
+      if (quotaErr) {
+        throw new Error('무료 사용 한도(분당 또는 일일 횟수)에 잠시 도달했습니다. 1분 뒤 다시 시도해 주세요.');
       }
       throw new Error(lastErr || 'API 연결 실패');
     }
@@ -3035,7 +3058,7 @@
         updateStatus();
         const raw = await callGeminiAPI(apiKey, parts, true, {
           timeoutMs: 40000,
-          maxModels: 3,
+          maxModels: 6,
           controller,
           onModelTry: (m) => {
             stepText = `2/3 AI 분석 중 (${m})...`;
@@ -4035,7 +4058,7 @@
         resEl.textContent = '🔄 사용 가능한 최신 Gemini 모델 자동 탐색 및 연결 확인 중...';
         try {
           state.settings.activeModel = '';
-          await callGeminiAPI(key, [{ text: 'Reply OK' }], false, { timeoutMs: 15000, maxModels: 5 });
+          await callGeminiAPI(key, [{ text: 'Reply OK' }], false, { timeoutMs: 15000, maxModels: 8 });
           state.settings.apiKey = key;
           saveState();
           resEl.textContent = `✅ 연결 성공! (사용 모델: ${state.settings.activeModel}) 이제 사진 AI 자동 입력이 정상 작동합니다.`;
