@@ -58,24 +58,37 @@
     html[data-accent="amber"] { --accent: #f59e0b; --accent-2: #ea580c; --accent-soft: rgba(245,158,11,0.16); --accent-glow: rgba(245,158,11,0.35); }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    html {
       margin: 0; padding: 0;
       width: 100%; height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0; padding: 0;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     .app-shell {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: 100%;
+      width: 100%;
       max-width: 560px;
       margin: 0 auto;
       background: var(--bg);
       position: relative;
+      overflow: hidden;
     }
 
     /* Header */
@@ -226,6 +239,7 @@
       scroll-snap-align: start;
       scroll-snap-stop: always;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       padding: 14px 14px calc(var(--safe-bottom) + 92px);
     }
@@ -478,7 +492,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 13.5px;
+      font-size: 16px;
       font-family: inherit;
       outline: none;
     }
@@ -860,18 +874,19 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.76);
       z-index: 100;
       display: none;
       align-items: flex-end;
       justify-content: center;
+      padding-bottom: var(--kb-offset, 0px);
+      overscroll-behavior: contain;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       width: 100%;
       max-width: 560px;
-      max-height: 90dvh;
+      max-height: 88%;
       background: var(--bg-elevated);
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
@@ -879,11 +894,11 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: slideUp 0.2s ease;
+      animation: fadeInSheet 0.16s ease;
     }
-    @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0.5; }
-      to { transform: translateY(0); opacity: 1; }
+    @keyframes fadeInSheet {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     .modal-head {
       padding: 15px 16px;
@@ -906,6 +921,7 @@
     .modal-body {
       padding: 15px 16px calc(var(--safe-bottom) + 22px);
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -1025,15 +1041,17 @@
     }
 
     /* Tx Row Long-Press & Memo Badge */
-    .tx-row {
+    .tx-row, .tx-row * {
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .tx-row {
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
     .tx-row.pressing {
-      transform: scale(0.985);
       border-color: var(--accent);
+      background: var(--accent-soft);
     }
     .tx-row.bulk-row {
       cursor: pointer;
@@ -1127,7 +1145,7 @@
       padding: 13px 15px calc(var(--safe-bottom) + 14px);
       z-index: 60;
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
-      animation: slideUp 0.18s ease;
+      animation: fadeInSheet 0.16s ease;
     }
     .bulk-field-row {
       display: grid;
@@ -1756,7 +1774,7 @@
   <div class="modal-backdrop" id="modalSettings">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">⚙️ 앱 설정</div>
+        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v1.1</span></div>
         <button class="modal-close" data-close="modalSettings">✕</button>
       </div>
       <div class="modal-body">
@@ -1911,6 +1929,7 @@
     }
 
     /* ===== 2. Constants & Defaults ===== */
+    const APP_VERSION = 'v1.1';
     const STORAGE_KEY = 'ai_budget_standalone_v1';
     const IDB_NAME = 'AIBudgetStandaloneDB';
     const IDB_STORE = 'kv';
@@ -2140,11 +2159,44 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
+    function resetViewportScroll() {
+      try {
+        if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+        if (document.documentElement.scrollTop !== 0) document.documentElement.scrollTop = 0;
+        if (document.body.scrollTop !== 0) document.body.scrollTop = 0;
+      } catch (e) {}
+    }
+
+    function updateKeyboardOffset() {
+      try {
+        const vv = window.visualViewport;
+        if (!vv) return;
+        const active = document.activeElement;
+        const isInputFocused = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+        const kbHeight = Math.max(0, Math.round(window.innerHeight - vv.height));
+        if (isInputFocused && kbHeight > 120) {
+          document.documentElement.style.setProperty('--kb-offset', `${kbHeight}px`);
+        } else {
+          document.documentElement.style.setProperty('--kb-offset', '0px');
+          resetViewportScroll();
+        }
+      } catch (e) {}
+    }
+
     function openModal(id) {
+      resetViewportScroll();
       document.getElementById(id).classList.add('open');
     }
     function closeModal(id) {
+      try {
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function') active.blur();
+      } catch (e) {}
       document.getElementById(id).classList.remove('open');
+      document.documentElement.style.setProperty('--kb-offset', '0px');
+      resetViewportScroll();
+      setTimeout(resetViewportScroll, 80);
+      setTimeout(resetViewportScroll, 280);
     }
 
     /* ===== 6. Theme & Environment ===== */
@@ -2403,7 +2455,6 @@
       ta.value = tx.note || '';
       document.getElementById('quickMemoCounter').textContent = `${ta.value.length} / 200`;
       openModal('modalQuickMemo');
-      setTimeout(() => { try { ta.focus(); } catch (e) {} }, 180);
     }
 
     /* Page 0: Quick Input */
@@ -3902,7 +3953,7 @@
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
       document.querySelectorAll('.modal-backdrop').forEach(bd => {
-        bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+        bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); });
       });
 
       // Quick Input Events
@@ -4532,7 +4583,7 @@
       });
       document.getElementById('btnCopyWishPrompt').addEventListener('click', async () => {
         const listText = state.wishlist.length ? state.wishlist.map((w, i) => `${i + 1}. ${w}`).join('\n') : '(요청 내용 입력)';
-        const promptText = `[초간편 AI 가계부 index.html 업데이트 요청]\n기존 저장 키(ai_budget_standalone_v1)와 데이터 구조를 그대로 유지하면서 아래 기능을 추가해 주세요:\n${listText}`;
+        const promptText = `[초간편 AI 가계부 ${APP_VERSION} → 다음 버전 업데이트 요청]\n기존 저장 키(ai_budget_standalone_v1)와 데이터 구조를 그대로 유지하면서 아래 기능을 추가해 주세요:\n${listText}`;
         try {
           await navigator.clipboard.writeText(promptText);
           showToast('📋 제미나이 요청 문구가 복사되었습니다');
@@ -4702,17 +4753,24 @@
         showToast('메모를 지웠습니다');
       });
 
-      // Delegated Long-Press on any .tx-row to open Quick Memo (zero per-row listeners, scroll-safe)
+      // Delegated Long-Press on any .tx-row to open Quick Memo (iOS scroll/touch-offset safe)
       let lpTimer = null;
       let lpPressClassTimer = null;
       let lpRow = null;
       let lpStartX = 0;
       let lpStartY = 0;
+      let suppressClickUntil = 0;
       const cancelLongPress = () => {
         if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
         if (lpPressClassTimer) { clearTimeout(lpPressClassTimer); lpPressClassTimer = null; }
         if (lpRow) { lpRow.classList.remove('pressing'); lpRow = null; }
       };
+      document.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
       document.addEventListener('pointerdown', (e) => {
         if (e.button && e.button !== 0) return;
         const row = e.target.closest('.tx-row[data-tx-row]');
@@ -4729,6 +4787,9 @@
         }, 120);
         lpTimer = setTimeout(() => {
           cancelLongPress();
+          suppressClickUntil = Date.now() + 500;
+          try { window.getSelection && window.getSelection().removeAllRanges(); } catch (err) {}
+          resetViewportScroll();
           if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) {} }
           openQuickMemoModal(txId);
         }, 420);
@@ -4747,6 +4808,20 @@
           e.preventDefault();
         }
       });
+
+      // iOS Viewport & Keyboard Shift Guard (prevents touch hit-test coordinate drift)
+      window.addEventListener('scroll', resetViewportScroll, { passive: true });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          updateKeyboardOffset();
+          resetViewportScroll();
+        }, 80);
+        setTimeout(resetViewportScroll, 280);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateKeyboardOffset);
+        window.visualViewport.addEventListener('scroll', resetViewportScroll);
+      }
     }
 
     /* ===== 16. Boot ===== */
