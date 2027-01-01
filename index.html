@@ -922,31 +922,31 @@
     }
     .fab-ai:active { transform: scale(0.94); }
 
-    /* Modals */
+    /* Modals (Top-anchored floating card: zero layout jump when iOS keyboard opens) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.76);
       z-index: 100;
       display: none;
-      align-items: flex-end;
+      align-items: flex-start;
       justify-content: center;
-      padding-bottom: var(--kb-offset, 0px);
+      padding: calc(var(--safe-top) + 12px) 10px calc(var(--safe-bottom) + 12px);
       overscroll-behavior: contain;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       width: 100%;
-      max-width: 560px;
-      max-height: 88%;
+      max-width: 540px;
+      max-height: var(--modal-max-h, 100%);
       background: var(--bg-elevated);
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
+      border-radius: 22px;
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: fadeInSheet 0.16s ease;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+      animation: fadeInSheet 0.14s ease;
     }
     @keyframes fadeInSheet {
       from { opacity: 0; }
@@ -1496,18 +1496,8 @@
     .import-type-pill.exp { color: var(--danger); }
     .import-type-pill.inc { color: var(--success); }
 
-    /* v1.4 Keyboard-Safe Modal Positioning (prevents iOS keyboard covering wishlist & inputs) */
-    .modal-backdrop.kb-open {
-      align-items: flex-start !important;
-      padding: calc(var(--safe-top) + 10px) 8px 10px !important;
-    }
-    .modal-backdrop.kb-open .modal-sheet {
-      border-radius: 22px;
-      max-height: calc(var(--kb-avail-h, 54dvh) - var(--safe-top) - 18px);
-    }
-    .modal-backdrop.kb-open .modal-body {
-      padding-bottom: 18px;
-    }
+    /* v1.6 Modal body compact bottom padding inside floating card */
+    .modal-body { padding-bottom: 18px; }
 
     .hidden { display: none !important; }
   </style>
@@ -1520,7 +1510,7 @@
         <div class="brand">
           <div class="brand-icon">📒</div>
           <div class="brand-title">초간편 AI 가계부</div>
-          <span class="version-pill" id="headerVersionBadge">v1.4</span>
+          <span class="version-pill" id="headerVersionBadge">v1.6</span>
         </div>
         <div class="header-actions">
           <button class="icon-btn highlight" id="btnOpenImportTop" title="AI 자동 입력">📷</button>
@@ -2115,7 +2105,7 @@
   <div class="modal-backdrop" id="modalSettings">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v1.4</span></div>
+        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v1.6</span></div>
         <button class="modal-close" data-close="modalSettings">✕</button>
       </div>
       <div class="modal-body">
@@ -2124,7 +2114,7 @@
         <div class="card" style="padding:12px;margin-bottom:12px;border-color:rgba(91,75,255,0.35);">
           <div class="card-title-row" style="margin-bottom:6px;">
             <div style="font-size:13.5px;font-weight:800;">🔄 앱 최신 버전 새로고침</div>
-            <span class="new-pill" id="settingsCurrentVerPill">v1.4</span>
+            <span class="new-pill" id="settingsCurrentVerPill">v1.6</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:9px;line-height:1.45;">
             홈 화면 아이콘을 삭제하지 않고 GitHub의 최신 버전을 바로 불러옵니다. (기존 가계부 기록·설정은 그대로 유지됩니다)
@@ -2285,7 +2275,7 @@
     }
 
     /* ===== 2. Constants & Defaults ===== */
-    const APP_VERSION = 'v1.4';
+    const APP_VERSION = 'v1.6';
     const STORAGE_KEY = 'ai_budget_standalone_v1';
     const IDB_NAME = 'AIBudgetStandaloneDB';
     const IDB_STORE = 'kv';
@@ -2584,18 +2574,41 @@
       } catch (e) {}
     }
 
+    let suppressBackdropCloseUntil = 0;
+    let modalOpenedAt = 0;
+
+    function isPickerEl(el) {
+      if (!el) return false;
+      if (el.tagName === 'SELECT') return true;
+      if (el.tagName !== 'INPUT') return false;
+      const t = (el.type || '').toLowerCase();
+      return ['date', 'month', 'time', 'week', 'datetime-local'].includes(t);
+    }
+
     function isTextEntryEl(el) {
       if (!el) return false;
       if (el.tagName === 'TEXTAREA') return true;
       if (el.tagName !== 'INPUT') return false;
       const t = (el.type || 'text').toLowerCase();
-      return !['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'hidden', 'range', 'color'].includes(t);
+      return !['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'hidden', 'range', 'color', 'date', 'month', 'time', 'week', 'datetime-local'].includes(t);
     }
 
     function clearModalKeyboardState() {
-      document.querySelectorAll('.modal-backdrop.kb-open').forEach(bd => bd.classList.remove('kb-open'));
-      document.documentElement.style.setProperty('--kb-offset', '0px');
-      document.documentElement.style.removeProperty('--kb-avail-h');
+      document.documentElement.style.removeProperty('--modal-max-h');
+    }
+
+    function ensureVisibleInModalBody(target) {
+      try {
+        const body = target && target.closest ? target.closest('.modal-body') : null;
+        if (!body) return;
+        const bRect = body.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        if (tRect.bottom > bRect.bottom - 12) {
+          body.scrollTop += Math.round(tRect.bottom - bRect.bottom + 24);
+        } else if (tRect.top < bRect.top + 8) {
+          body.scrollTop -= Math.round(bRect.top - tRect.top + 16);
+        }
+      } catch (e) {}
     }
 
     function updateKeyboardOffset() {
@@ -2603,14 +2616,8 @@
         const active = document.activeElement;
         const openModalBd = active && isTextEntryEl(active) ? active.closest('.modal-backdrop.open') : null;
         const vv = window.visualViewport;
-        if (openModalBd) {
-          openModalBd.classList.add('kb-open');
-          if (vv && vv.height > 180 && vv.height < window.innerHeight - 80) {
-            document.documentElement.style.setProperty('--kb-avail-h', `${Math.round(vv.height)}px`);
-          } else {
-            document.documentElement.style.setProperty('--kb-avail-h', '55dvh');
-          }
-          document.documentElement.style.setProperty('--kb-offset', '0px');
+        if (openModalBd && vv && vv.height > 180 && vv.height < window.innerHeight - 100) {
+          document.documentElement.style.setProperty('--modal-max-h', `calc(${Math.round(vv.height)}px - var(--safe-top) - 24px)`);
           resetViewportScroll();
           return;
         }
@@ -2622,6 +2629,8 @@
     function openModal(id) {
       clearModalKeyboardState();
       resetViewportScroll();
+      modalOpenedAt = Date.now();
+      suppressBackdropCloseUntil = Math.max(suppressBackdropCloseUntil, modalOpenedAt + 450);
       document.getElementById(id).classList.add('open');
     }
     function closeModal(id) {
@@ -2630,10 +2639,7 @@
         if (active && typeof active.blur === 'function') active.blur();
       } catch (e) {}
       const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove('open');
-        el.classList.remove('kb-open');
-      }
+      if (el) el.classList.remove('open');
       clearModalKeyboardState();
       resetViewportScroll();
       setTimeout(resetViewportScroll, 80);
@@ -4465,7 +4471,37 @@
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
       document.querySelectorAll('.modal-backdrop').forEach(bd => {
-        bd.addEventListener('click', (e) => { if (e.target === bd) closeModal(bd.id); });
+        let downOnBackdrop = false;
+        let downHadInputFocus = false;
+        let downX = 0;
+        let downY = 0;
+        bd.addEventListener('pointerdown', (e) => {
+          downOnBackdrop = (e.target === bd);
+          downX = e.clientX;
+          downY = e.clientY;
+          const active = document.activeElement;
+          downHadInputFocus = Boolean(active && isTextEntryEl(active) && active.closest('.modal-backdrop') === bd);
+        });
+        bd.addEventListener('click', (e) => {
+          const startedOnBd = downOnBackdrop;
+          const hadInputFocus = downHadInputFocus;
+          const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+          downOnBackdrop = false;
+          downHadInputFocus = false;
+          if (!startedOnBd || e.target !== bd) return;
+          if (moved > 14) return;
+          if (Date.now() < suppressBackdropCloseUntil || Date.now() - modalOpenedAt < 400) return;
+          if (hadInputFocus) {
+            try {
+              const active = document.activeElement;
+              if (active && typeof active.blur === 'function') active.blur();
+            } catch (err) {}
+            suppressBackdropCloseUntil = Date.now() + 350;
+            clearModalKeyboardState();
+            return;
+          }
+          closeModal(bd.id);
+        });
       });
 
       // Quick Input Events
@@ -5406,7 +5442,7 @@
         if (lpRow) { lpRow.classList.remove('pressing'); lpRow = null; }
       };
       document.addEventListener('click', (e) => {
-        if (Date.now() < suppressClickUntil) {
+        if (Date.now() < suppressClickUntil && !(e.target && e.target.closest && e.target.closest('.modal-sheet'))) {
           e.preventDefault();
           e.stopPropagation();
         }
@@ -5453,29 +5489,39 @@
       window.addEventListener('scroll', resetViewportScroll, { passive: true });
       document.addEventListener('focusin', (e) => {
         const target = e.target;
-        if (!isTextEntryEl(target)) return;
-        const modalBd = target.closest('.modal-backdrop.open');
-        if (modalBd) {
-          updateKeyboardOffset();
-          setTimeout(() => {
-            updateKeyboardOffset();
-            try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
-          }, 160);
-          setTimeout(() => {
-            updateKeyboardOffset();
-            try { target.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } catch (err) {}
-          }, 360);
+        const modalBd = target && target.closest ? target.closest('.modal-backdrop.open') : null;
+        if (!modalBd) return;
+        if (isPickerEl(target)) {
+          suppressBackdropCloseUntil = Math.max(suppressBackdropCloseUntil, Date.now() + 700);
+          clearModalKeyboardState();
+          return;
         }
+        if (!isTextEntryEl(target)) return;
+        suppressBackdropCloseUntil = Math.max(suppressBackdropCloseUntil, Date.now() + 450);
+        updateKeyboardOffset();
+        setTimeout(() => {
+          if (document.activeElement !== target) return;
+          updateKeyboardOffset();
+          ensureVisibleInModalBody(target);
+        }, 220);
+        setTimeout(() => {
+          if (document.activeElement !== target) return;
+          updateKeyboardOffset();
+          ensureVisibleInModalBody(target);
+        }, 420);
       });
-      document.addEventListener('focusout', () => {
+      document.addEventListener('focusout', (e) => {
+        if (isPickerEl(e.target) || isTextEntryEl(e.target)) {
+          suppressBackdropCloseUntil = Math.max(suppressBackdropCloseUntil, Date.now() + 450);
+        }
         setTimeout(() => {
           updateKeyboardOffset();
           resetViewportScroll();
-        }, 120);
+        }, 160);
         setTimeout(() => {
           updateKeyboardOffset();
           resetViewportScroll();
-        }, 320);
+        }, 360);
       });
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', updateKeyboardOffset);
