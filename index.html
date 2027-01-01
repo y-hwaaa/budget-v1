@@ -1004,6 +1004,164 @@
       color: var(--text-sub);
       font-size: 13px;
     }
+
+    /* Import Date Box */
+    .import-date-box {
+      background: var(--bg);
+      border: 1.5px solid rgba(91, 75, 255, 0.45);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 0 3px rgba(91, 75, 255, 0.08);
+    }
+    .new-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    /* Tx Row Long-Press & Memo Badge */
+    .tx-row {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .tx-row.pressing {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+    .tx-row.bulk-row {
+      cursor: pointer;
+    }
+    .tx-row.bulk-row.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .tx-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+      margin: 0;
+    }
+    .tx-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .note-badge {
+      border: none;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fbbf24;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .note-badge:active { transform: scale(0.88); }
+    html[data-theme="light"] .note-badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+    }
+
+    /* Bulk Edit Header Buttons & Bottom Bar */
+    .bulk-toggle-btn {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .bulk-toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    .bulk-all-btn {
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 5px 9px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .app-shell.bulk-open .fab-ai {
+      display: none !important;
+    }
+    .app-shell.bulk-open .page {
+      padding-bottom: calc(var(--safe-bottom) + 285px);
+    }
+    .bulk-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-elevated);
+      border-top: 1.5px solid var(--accent);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 13px 15px calc(var(--safe-bottom) + 14px);
+      z-index: 60;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+      animation: slideUp 0.18s ease;
+    }
+    .bulk-field-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .bulk-field-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .bulk-bar .input, .bulk-bar .select {
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Quick Memo Summary Chip */
+    .memo-summary-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1142,10 +1300,14 @@
         </div>
 
         <div class="card">
-          <div class="card-title-row">
-            <div class="card-title">📋 상세 내역표</div>
-            <span style="font-size:11.5px;color:var(--text-sub);" id="filteredCountLabel">0건</span>
+          <div class="card-title-row" style="flex-wrap:wrap;">
+            <div class="card-title">📋 상세 내역표 <span style="font-size:11.5px;color:var(--text-sub);font-weight:600;" id="filteredCountLabel">0건</span></div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="bulk-toggle-btn" id="btnToggleBulk1">☑️ 일괄 편집</button>
+              <button class="bulk-all-btn hidden" id="btnBulkSelectAll1">전체 선택 (0/0)</button>
+            </div>
           </div>
+          <div style="font-size:11px;color:var(--text-muted);margin:-5px 0 9px;" id="analysisHintRow">💡 내역을 꾹 누르면 빠른 메모 작성 · 노란 아이콘 탭으로 확인</div>
           <div class="form-grid" style="grid-template-columns:1.4fr 1fr;margin-bottom:8px;">
             <input type="text" id="searchTxInput" class="input" placeholder="🔍 메모·카테고리 검색" />
             <select id="sortTxSelect" class="select">
@@ -1328,9 +1490,15 @@
         </div>
 
         <div class="card">
-          <div class="card-title-row">
+          <div class="card-title-row" style="flex-wrap:wrap;">
             <div class="card-title">📑 카드별 사용내역</div>
-            <select id="cardListFilter" class="select" style="width:auto;padding:5px 9px;font-size:12px;"></select>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="bulk-toggle-btn" id="btnToggleBulk4">☑️ 일괄 편집</button>
+              <select id="cardListFilter" class="select" style="width:auto;padding:5px 9px;font-size:12px;"></select>
+            </div>
+          </div>
+          <div id="cardBulkBarRow" class="hidden" style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button class="bulk-all-btn" id="btnBulkSelectAll4">전체 선택 (0/0)</button>
           </div>
           <div id="cardTxGroupedList"></div>
         </div>
@@ -1339,6 +1507,36 @@
 
     <!-- Floating AI Assistant Button -->
     <button class="fab-ai" id="btnOpenAiChat">🤖 AI 비서</button>
+
+    <!-- Floating Multi-Select Bulk Edit Bar -->
+    <div class="bulk-bar hidden" id="bulkActionBar">
+      <div class="card-title-row" style="margin-bottom:10px;">
+        <div class="card-title" style="font-size:13.5px;">☑️ <span id="bulkSelCount">0</span>건 선택됨 · 한 번에 수정/삭제</div>
+        <div style="display:flex;gap:6px;">
+          <button class="mini-act" id="btnBulkClearSel" style="padding:4px 8px;font-size:11.5px;">선택 해제</button>
+          <button class="mini-act" id="btnBulkExit" style="padding:4px 8px;font-size:11.5px;">완료</button>
+        </div>
+      </div>
+      <div class="bulk-field-row">
+        <div class="bulk-field-lbl">날짜 변경</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="date" id="bulkDateInput" class="input" />
+          <button type="button" class="mini-act" id="btnClearBulkDate" style="padding:7px 9px;" title="날짜 비우기">✕</button>
+        </div>
+      </div>
+      <div class="bulk-field-row">
+        <div class="bulk-field-lbl">카테고리</div>
+        <select id="bulkCatSelect" class="select"></select>
+      </div>
+      <div class="bulk-field-row" style="margin-bottom:11px;">
+        <div class="bulk-field-lbl">결제수단</div>
+        <select id="bulkCardSelect" class="select"></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;">
+        <button class="primary-btn" id="btnBulkApply" style="padding:11px;font-size:13.5px;">✅ <span id="bulkApplyCount">0</span>건 일괄 수정</button>
+        <button class="danger-btn" id="btnBulkDelete" style="padding:11px;font-size:13.5px;">🗑️ 선택 삭제</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL 1: 만능 AI 자동 입력 -->
@@ -1352,6 +1550,32 @@
         <div style="margin-bottom:12px;">
           <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">💳 처음 지정할 카드 선택 (일괄 적용)</div>
           <div class="chips-scroll" id="importDefaultCardChips"></div>
+        </div>
+
+        <div class="import-date-box">
+          <div class="card-title-row" style="margin-bottom:8px;">
+            <div class="card-title" style="font-size:12.5px;">📅 등록할 날짜 / 월 지정</div>
+            <span class="new-pill">NEW</span>
+          </div>
+          <div class="seg-toggle" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px;">
+            <button type="button" class="seg-btn active" data-idate-mode="exact" style="font-size:12px;padding:7px 4px;">특정 날짜 지정</button>
+            <button type="button" class="seg-btn" data-idate-mode="month" style="font-size:12px;padding:7px 4px;">월(달)만 맞추기</button>
+            <button type="button" class="seg-btn" data-idate-mode="auto" style="font-size:12px;padding:7px 4px;">자동 인식</button>
+          </div>
+          <div id="importDateExactWrap">
+            <input type="date" id="importExactDateInput" class="input" style="margin-bottom:7px;" />
+            <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-sub);cursor:pointer;">
+              <input type="checkbox" id="chkImportForceDate" checked />
+              추출된 모든 내역에 이 날짜 일괄 적용
+            </label>
+          </div>
+          <div id="importDateMonthWrap" class="hidden">
+            <input type="month" id="importMonthInput" class="input" style="margin-bottom:6px;" />
+            <div style="font-size:11.5px;color:var(--text-sub);line-height:1.4;">사진·엑셀의 일(日)은 유지하고 선택한 연·월로 맞춥니다. 날짜가 없는 내역은 1일로 들어갑니다.</div>
+          </div>
+          <div id="importDateAutoWrap" class="hidden">
+            <div style="font-size:11.5px;color:var(--text-sub);line-height:1.4;">사진·엑셀·메모에 적힌 날짜를 자동 인식하며, 날짜가 없으면 오늘 날짜로 등록됩니다.</div>
+          </div>
         </div>
 
         <div class="seg-toggle" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
@@ -1403,9 +1627,16 @@
             <div class="card-title">✅ 추출 결과 (<span id="importPreviewCount">0</span>건)</div>
             <button class="link-btn" id="btnClearPreview">초기화</button>
           </div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px;margin-bottom:10px;">
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px;margin-bottom:8px;">
             <div style="font-size:11.5px;color:var(--text-sub);font-weight:700;margin-bottom:6px;">추출된 전체 내역 카드 일괄 변경</div>
             <div class="chips-scroll" id="importBulkCardChips"></div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px;margin-bottom:10px;">
+            <div style="font-size:11.5px;color:var(--text-sub);font-weight:700;margin-bottom:6px;">📅 전체 날짜 일괄 변경</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="date" id="importBulkDateInput" class="input" style="padding:6px 9px;font-size:12.5px;" />
+              <button type="button" class="secondary-btn" id="btnApplyImportBulkDate" style="background:var(--accent);color:#fff;border:none;padding:7px 14px;white-space:nowrap;">적용</button>
+            </div>
           </div>
           <div id="importPreviewList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
           <button class="primary-btn" id="btnCommitImport">선택 항목 모두 추가하기</button>
@@ -1588,7 +1819,8 @@
           <select id="editTxCat" class="select"></select>
           <select id="editTxCard" class="select"></select>
         </div>
-        <input type="text" id="editTxMemo" class="input" placeholder="메모" style="margin-bottom:12px;" />
+        <input type="text" id="editTxMemo" class="input" placeholder="항목명 / 사용처 (예: 스타벅스)" style="margin-bottom:8px;" />
+        <textarea id="editTxNote" class="textarea" maxlength="200" style="min-height:70px;margin-bottom:12px;" placeholder="상세 메모 (작성 시 내역 옆에 노란 아이콘 표시)"></textarea>
         <div style="display:flex;gap:8px;">
           <button class="primary-btn" id="btnSaveEditTx">수정 완료</button>
           <button class="danger-btn" id="btnDeleteEditTx" style="white-space:nowrap;">삭제</button>
@@ -1615,6 +1847,27 @@
         <div class="form-grid" style="grid-template-columns:1fr auto;margin-bottom:0;">
           <input type="text" id="aiChatInput" class="input" placeholder="예: 어제 점심 김치찌개 9500원 추가해줘" />
           <button class="primary-btn" id="btnSendAiChat" style="padding:10px 16px;font-size:13.5px;width:auto;">전송</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: 빠른 메모 -->
+  <div class="modal-backdrop" id="modalQuickMemo">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">📝 빠른 메모</div>
+        <button class="modal-close" data-close="modalQuickMemo">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="memo-summary-chip" id="quickMemoSummary"></div>
+        <div style="position:relative;margin-bottom:12px;">
+          <textarea id="quickMemoText" class="textarea" maxlength="200" style="min-height:115px;padding-bottom:26px;" placeholder="상세 메모를 입력하세요 (예: 팀장님과 미팅 커피 결제)"></textarea>
+          <div id="quickMemoCounter" style="position:absolute;right:11px;bottom:8px;font-size:11px;color:var(--text-muted);pointer-events:none;">0 / 200</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+          <button class="danger-btn" id="btnClearQuickMemo" style="padding:12px;">메모 지우기</button>
+          <button class="primary-btn" id="btnSaveQuickMemo" style="padding:12px;font-size:14.5px;">저장하기</button>
         </div>
       </div>
     </div>
@@ -1804,7 +2057,15 @@
       compareSelectedCards: [],
       groupSimilar: false,
       importCardId: DEFAULT_CARDS[0].id,
+      importDateMode: 'exact',
+      importExactDate: todayStr(),
+      importMonth: ymStr(),
+      importForceDate: true,
       importPreview: [],
+      bulkMode: false,
+      bulkSelectedIds: new Set(),
+      bulkVisibleIds: [],
+      quickMemoTxId: null,
       catEditTab: 'expense',
       catEditId: null,
       catColor: PALETTE_COLORS[0],
@@ -1933,6 +2194,11 @@
       const activeIdx = Math.round(clamped);
       if (activeIdx !== ui.page) {
         ui.page = activeIdx;
+        if (ui.bulkMode && activeIdx !== 1 && activeIdx !== 4) {
+          exitBulkMode(true);
+        } else if (ui.bulkMode) {
+          renderBulkUI();
+        }
       }
       tabBtns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
       dotBtns.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
@@ -1950,9 +2216,14 @@
 
     function goToPage(idx) {
       const target = Math.max(0, Math.min(4, idx));
+      const changed = target !== ui.page;
       ui.page = target;
       pager.scrollTo({ left: target * pager.clientWidth, behavior: 'smooth' });
       syncPagerUI(target);
+      if (changed && ui.bulkMode) {
+        if (target !== 1 && target !== 4) exitBulkMode(true);
+        else renderBulkUI();
+      }
     }
 
     tabBtns.forEach(btn => btn.addEventListener('click', () => goToPage(Number(btn.dataset.page))));
@@ -2004,15 +2275,24 @@
       renderCardsPage();
     }
 
-    function renderTxRowHTML(tx) {
+    const NOTE_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+
+    function renderTxRowHTML(tx, opts = {}) {
       const cat = getCat(tx.categoryId);
       const card = getCard(tx.cardId);
       const isExp = tx.type !== 'income';
+      const selectable = Boolean(opts && opts.selectable);
+      const isChecked = selectable && ui.bulkSelectedIds.has(tx.id);
+      const hasNote = Boolean(tx.note && String(tx.note).trim());
       return `
-        <div class="tx-row">
+        <div class="tx-row ${selectable ? 'bulk-row' : ''} ${isChecked ? 'selected' : ''}" data-tx-row="${esc(tx.id)}">
+          ${selectable ? `<input type="checkbox" class="tx-check" data-bulk-chk="${esc(tx.id)}" ${isChecked ? 'checked' : ''} />` : ''}
           <div class="tx-icon" style="background:${cat.color}22;">${esc(cat.emoji)}</div>
           <div class="tx-info">
-            <div class="tx-title">${esc(tx.memo || cat.name)}</div>
+            <div class="tx-title-row">
+              <div class="tx-title">${esc(tx.memo || cat.name)}</div>
+              ${hasNote ? `<button type="button" class="note-badge" data-open-note="${esc(tx.id)}" title="메모 보기/수정" aria-label="메모 보기">${NOTE_ICON_SVG}</button>` : ''}
+            </div>
             <div class="tx-meta">
               <span>${esc(tx.date)}</span>
               <span class="badge">${esc(cat.name)}</span>
@@ -2021,13 +2301,109 @@
           </div>
           <div class="tx-right">
             <div class="tx-amt ${isExp ? 'exp' : 'inc'}">${isExp ? '-' : '+'}${fmtWon(tx.amount)}</div>
+            ${selectable ? '' : `
             <div class="tx-actions">
               <button class="mini-act" data-edit-tx="${esc(tx.id)}">수정</button>
               <button class="mini-act" data-del-tx="${esc(tx.id)}">삭제</button>
-            </div>
+            </div>`}
           </div>
         </div>
       `;
+    }
+
+    function populateBulkSelects() {
+      const catSel = document.getElementById('bulkCatSelect');
+      const prevCat = catSel.value;
+      const expCats = state.categories.filter(c => c.type === 'expense');
+      const incCats = state.categories.filter(c => c.type === 'income');
+      catSel.innerHTML = '<option value="">변경 안 함</option>' +
+        '<optgroup label="💸 지출">' + expCats.map(c => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('') + '</optgroup>' +
+        '<optgroup label="💰 수입">' + incCats.map(c => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('') + '</optgroup>';
+      if (prevCat) catSel.value = prevCat;
+
+      const cardSel = document.getElementById('bulkCardSelect');
+      const prevCard = cardSel.value;
+      cardSel.innerHTML = '<option value="">변경 안 함</option>' +
+        state.cards.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+      if (prevCard) cardSel.value = prevCard;
+    }
+
+    function getActiveBulkVisibleIds() {
+      if (ui.page === 4) {
+        const filterVal = document.getElementById('cardListFilter')?.value || 'all';
+        const monthTx = getMonthTx(ui.viewMonth).filter(t => t.type !== 'income');
+        const cardIds = new Set(state.cards.map(c => c.id));
+        if (filterVal === 'all') return monthTx.map(t => t.id);
+        if (filterVal === '__unassigned__') return monthTx.filter(t => !t.cardId || !cardIds.has(t.cardId)).map(t => t.id);
+        return monthTx.filter(t => t.cardId === filterVal).map(t => t.id);
+      }
+      return ui.bulkVisibleIds || [];
+    }
+
+    function renderBulkUI() {
+      const shell = document.querySelector('.app-shell');
+      const bar = document.getElementById('bulkActionBar');
+      shell.classList.toggle('bulk-open', ui.bulkMode);
+      bar.classList.toggle('hidden', !ui.bulkMode);
+
+      const visIds = getActiveBulkVisibleIds();
+      const selInVis = visIds.filter(id => ui.bulkSelectedIds.has(id)).length;
+      const totalSel = ui.bulkSelectedIds.size;
+
+      const allTxt = selInVis > 0 && selInVis === visIds.length ? `전체 해제 (${selInVis}/${visIds.length})` : `전체 선택 (${selInVis}/${visIds.length})`;
+
+      ['btnToggleBulk1', 'btnToggleBulk4'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle('active', ui.bulkMode);
+        btn.textContent = ui.bulkMode ? '☑️ 일괄 편집 중' : '☑️ 일괄 편집';
+      });
+
+      const all1 = document.getElementById('btnBulkSelectAll1');
+      if (all1) {
+        all1.classList.toggle('hidden', !ui.bulkMode);
+        all1.textContent = allTxt;
+      }
+      const cardBulkRow = document.getElementById('cardBulkBarRow');
+      const all4 = document.getElementById('btnBulkSelectAll4');
+      if (cardBulkRow && all4) {
+        cardBulkRow.classList.toggle('hidden', !ui.bulkMode);
+        all4.textContent = allTxt;
+      }
+
+      document.getElementById('bulkSelCount').textContent = totalSel;
+      document.getElementById('bulkApplyCount').textContent = totalSel;
+      if (ui.bulkMode) populateBulkSelects();
+    }
+
+    function exitBulkMode(shouldRerender = true) {
+      ui.bulkMode = false;
+      ui.bulkSelectedIds.clear();
+      document.getElementById('bulkDateInput').value = '';
+      document.getElementById('bulkCatSelect').value = '';
+      document.getElementById('bulkCardSelect').value = '';
+      renderBulkUI();
+      if (shouldRerender) {
+        renderAnalysisListOnly();
+        renderCardsPage();
+      }
+    }
+
+    function openQuickMemoModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      ui.quickMemoTxId = tx.id;
+      const cat = getCat(tx.categoryId);
+      const isExp = tx.type !== 'income';
+      document.getElementById('quickMemoSummary').innerHTML = `
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(cat.emoji)} ${esc(tx.memo || cat.name)}</span>
+        <span style="flex-shrink:0;"><span style="color:${isExp ? 'var(--danger)' : 'var(--success)'};font-weight:800;">${isExp ? '-' : '+'}${fmtWon(tx.amount)}</span> · ${esc(tx.date)}</span>
+      `;
+      const ta = document.getElementById('quickMemoText');
+      ta.value = tx.note || '';
+      document.getElementById('quickMemoCounter').textContent = `${ta.value.length} / 200`;
+      openModal('modalQuickMemo');
+      setTimeout(() => { try { ta.focus(); } catch (e) {} }, 180);
     }
 
     /* Page 0: Quick Input */
@@ -2068,7 +2444,7 @@
       document.getElementById('totalCountBadge').textContent = `총 ${state.transactions.length}건`;
       const recent = [...state.transactions].sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt)).slice(0, 5);
       document.getElementById('recentTxList').innerHTML = recent.length
-        ? recent.map(renderTxRowHTML).join('')
+        ? recent.map(t => renderTxRowHTML(t)).join('')
         : '<div class="muted-empty">아직 기록이 없어요. 위에서 금액을 입력해 바로 추가해 보세요!</div>';
     }
 
@@ -2192,7 +2568,8 @@
           const cat = getCat(t.categoryId).name.toLowerCase();
           const card = getCard(t.cardId).name.toLowerCase();
           const memo = (t.memo || '').toLowerCase();
-          if (!cat.includes(q) && !card.includes(q) && !memo.includes(q)) return false;
+          const note = (t.note || '').toLowerCase();
+          if (!cat.includes(q) && !card.includes(q) && !memo.includes(q) && !note.includes(q)) return false;
         }
         return true;
       });
@@ -2201,10 +2578,12 @@
       else if (sort === 'amt_asc') list.sort((a, b) => a.amount - b.amount);
       else list.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
 
+      ui.bulkVisibleIds = list.map(t => t.id);
       document.getElementById('filteredCountLabel').textContent = `${list.length}건`;
       document.getElementById('analysisTxList').innerHTML = list.length
-        ? list.map(renderTxRowHTML).join('')
+        ? list.map(t => renderTxRowHTML(t, { selectable: ui.bulkMode })).join('')
         : '<div class="muted-empty">조건에 맞는 내역이 없습니다.</div>';
+      renderBulkUI();
     }
 
     /* Page 2: Monthly Report */
@@ -2360,7 +2739,7 @@
           <button class="link-btn" data-add-on-day="${selDay}">+ 이 날짜에 바로 추가</button>
         </div>
         <div class="tx-list">
-          ${dayTx.length ? dayTx.map(renderTxRowHTML).join('') : '<div class="muted-empty" style="padding:12px;">이 날짜의 내역이 없습니다.</div>'}
+          ${dayTx.length ? dayTx.map(t => renderTxRowHTML(t)).join('') : '<div class="muted-empty" style="padding:12px;">이 날짜의 내역이 없습니다.</div>'}
         </div>
       `;
 
@@ -2525,8 +2904,9 @@
       if (filterVal !== 'all') {
         const list = filterVal === '__unassigned__' ? unassigned : monthTx.filter(t => t.cardId === filterVal);
         box.innerHTML = list.length
-          ? `<div class="tx-list">${list.map(renderTxRowHTML).join('')}</div>`
+          ? `<div class="tx-list">${list.map(t => renderTxRowHTML(t, { selectable: ui.bulkMode })).join('')}</div>`
           : '<div class="muted-empty">해당 카드 내역이 없습니다.</div>';
+        renderBulkUI();
         return;
       }
 
@@ -2541,7 +2921,7 @@
               <span>${esc(c.icon)} ${esc(c.name)} (${list.length}건)</span>
               <span style="color:var(--danger);">${fmtWon(sum)}</span>
             </div>
-            <div class="tx-list">${list.map(renderTxRowHTML).join('')}</div>
+            <div class="tx-list">${list.map(t => renderTxRowHTML(t, { selectable: ui.bulkMode })).join('')}</div>
           </div>
         `;
       });
@@ -2553,12 +2933,13 @@
               <span style="font-size:12.5px;font-weight:800;">⚠️ 미지정 내역 (${unassigned.length}건)</span>
               <button class="secondary-btn" id="btnAssignAllUnassigned" style="padding:4px 8px;font-size:11.5px;">선택 카드로 일괄 지정</button>
             </div>
-            <div class="tx-list">${unassigned.map(renderTxRowHTML).join('')}</div>
+            <div class="tx-list">${unassigned.map(t => renderTxRowHTML(t, { selectable: ui.bulkMode })).join('')}</div>
           </div>
         `;
       }
 
       box.innerHTML = html || '<div class="muted-empty">이번 달 사용 내역이 없습니다.</div>';
+      renderBulkUI();
     }
 
     /* ===== 10. Card Drag Reorder (Long-press + Pointer Drag) ===== */
@@ -2673,29 +3054,51 @@
       return 0;
     }
 
-    function parseMemoTextLocally(rawText, defaultCardId) {
+    function clampDayInMonth(ym, dayNum) {
+      const [y, m] = ym.split('-').map(Number);
+      const maxD = new Date(y, m, 0).getDate();
+      const d = Math.max(1, Math.min(maxD, Number(dayNum) || 1));
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function resolveImportDate(detectedDate, hasExplicitDate) {
+      const validDetected = /^\d{4}-\d{2}-\d{2}$/.test(detectedDate || '') ? detectedDate : '';
+      if (ui.importDateMode === 'exact') {
+        const chosen = /^\d{4}-\d{2}-\d{2}$/.test(ui.importExactDate || '') ? ui.importExactDate : todayStr();
+        if (ui.importForceDate || !hasExplicitDate || !validDetected) return chosen;
+        return validDetected;
+      }
+      if (ui.importDateMode === 'month') {
+        const ym = /^\d{4}-\d{2}$/.test(ui.importMonth || '') ? ui.importMonth : ui.viewMonth;
+        const day = (hasExplicitDate && validDetected) ? Number(validDetected.split('-')[2]) : 1;
+        return clampDayInMonth(ym, day);
+      }
+      return validDetected || todayStr();
+    }
+
+    function parseMemoTextLocally(rawText, defaultCardId, useImportDateRule = false) {
       const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const items = [];
       let currentDate = todayStr();
+      let currentHasDate = false;
 
       for (const line of lines) {
-        // Skip total lines starting with '=' or '합계' or '총'
         if (/^=\s*[\d,]+/.test(line) || /^(합계|총합|총액|total)\s*[:=]?\s*[\d,]+/i.test(line)) continue;
 
-        // Detect standalone date header e.g. 2026-12-25 or 12/25 or 12월 25일
         const dateFull = line.match(/^(20\d{2})[-./](\d{1,2})[-./](\d{1,2})$/);
         if (dateFull) {
           currentDate = `${dateFull[1]}-${dateFull[2].padStart(2,'0')}-${dateFull[3].padStart(2,'0')}`;
+          currentHasDate = true;
           continue;
         }
         const dateMd = line.match(/^(\d{1,2})[./월]\s*(\d{1,2})일?$/);
         if (dateMd) {
           const y = new Date().getFullYear();
           currentDate = `${y}-${dateMd[1].padStart(2,'0')}-${dateMd[2].padStart(2,'0')}`;
+          currentHasDate = true;
           continue;
         }
 
-        // Case A: Notepad addition line e.g. "식비 14310+7580 + 14454 + 6900"
         if (line.includes('+')) {
           const firstNumIdx = line.search(/\d/);
           if (firstNumIdx > 0) {
@@ -2704,11 +3107,12 @@
             const nums = expr.split('+').map(p => parseKoreanNumberToken(p)).filter(n => n > 0);
             if (nums.length) {
               const catId = guessCategoryId(label, 'expense');
+              const finalDate = useImportDateRule ? resolveImportDate(currentDate, currentHasDate) : currentDate;
               nums.forEach((n, idx) => {
                 items.push({
                   checked: true,
                   type: 'expense',
-                  date: currentDate,
+                  date: finalDate,
                   amount: n,
                   categoryId: catId,
                   cardId: defaultCardId,
@@ -2720,14 +3124,23 @@
           }
         }
 
-        // Case B: Regular single line e.g. "스타벅스 4500", "옷,꾸밈 205425", "12/20 점심 9.5천"
         let lineDate = currentDate;
+        let lineHasDate = currentHasDate;
         let work = line;
         const inlineDate = work.match(/(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/);
         if (inlineDate) {
           const p = inlineDate[1].split(/[-./]/);
           lineDate = `${p[0]}-${p[1].padStart(2,'0')}-${p[2].padStart(2,'0')}`;
+          lineHasDate = true;
           work = work.replace(inlineDate[0], '').trim();
+        } else {
+          const inlineMd = work.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})(?=\s|$)/);
+          if (inlineMd && Number(inlineMd[1]) >= 1 && Number(inlineMd[1]) <= 12 && Number(inlineMd[2]) >= 1 && Number(inlineMd[2]) <= 31) {
+            const y = new Date().getFullYear();
+            lineDate = `${y}-${inlineMd[1].padStart(2,'0')}-${inlineMd[2].padStart(2,'0')}`;
+            lineHasDate = true;
+            work = work.replace(inlineMd[0], ' ').trim();
+          }
         }
         const tokens = work.match(/\d+(?:\.\d+)?(?:만|천|k)|[\d,]+원?/gi);
         if (tokens && tokens.length) {
@@ -2737,10 +3150,11 @@
             const memo = work.replace(amtToken, '').replace(/[:\-=]+$/g, '').trim() || '내역';
             const isInc = /월급|급여|입금|수입|보너스|용돈|환급/.test(memo);
             const type = isInc ? 'income' : 'expense';
+            const finalDate = useImportDateRule ? resolveImportDate(lineDate, lineHasDate) : lineDate;
             items.push({
               checked: true,
               type,
-              date: lineDate,
+              date: finalDate,
               amount: amt,
               categoryId: guessCategoryId(memo, type),
               cardId: defaultCardId,
@@ -3041,7 +3455,7 @@
 1. "식비 14310+7580+14454" 같은 덧셈식은 각 숫자를 개별 항목으로 분리하세요(memo "식비 #1" 14310원 등).
 2. "=79934", "합계", "총액" 줄은 중복이므로 반드시 제외하세요.
 3. 한글/약어 금액(4.5천=4500, 1.2만=12000)은 원 단위 정수로 변환하세요.
-4. 날짜가 없으면 "${todayStr()}"를 사용하세요.
+4. 이미지에 날짜가 명확히 적혀있지 않으면 date를 빈 문자열("")로 반환하세요.
 5. 카테고리 목록: [${catNames}] 중 가장 알맞은 categoryName 선택.
 스키마: [{"date":"YYYY-MM-DD","type":"expense","amount":12340,"categoryName":"식비","memo":"설명"}]`;
 
@@ -3075,10 +3489,11 @@
         }
         const mapped = arr.filter(x => Number(x.amount) > 0).map(x => {
           const type = x.type === 'income' ? 'income' : 'expense';
+          const hasExplicit = /^\d{4}-\d{2}-\d{2}$/.test(x.date || '');
           return {
             checked: true,
             type,
-            date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : todayStr(),
+            date: resolveImportDate(x.date, hasExplicit),
             amount: Math.round(Number(x.amount)),
             categoryId: guessCategoryId((x.categoryName || '') + ' ' + (x.memo || ''), type),
             cardId: ui.importCardId,
@@ -3146,10 +3561,31 @@
             }
             if (!amt || amt <= 0) continue;
 
-            let d = todayStr();
-            const rawD = idxDate >= 0 ? String(r[idxDate] || '') : r.map(String).find(s => /20\d{2}[-./]\d{1,2}[-./]\d{1,2}/.test(s)) || '';
-            const dm = rawD.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/);
-            if (dm) d = `${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;
+            let detectedDate = '';
+            let hasExplicitDate = false;
+            const rawCell = idxDate >= 0 ? r[idxDate] : null;
+            if (typeof rawCell === 'number' && rawCell > 30000 && rawCell < 65000) {
+              const dt = new Date(Math.round((rawCell - 25569) * 86400 * 1000));
+              if (!isNaN(dt.getTime())) {
+                detectedDate = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+                hasExplicitDate = true;
+              }
+            }
+            if (!hasExplicitDate) {
+              const rawD = idxDate >= 0 ? String(r[idxDate] || '') : r.map(String).find(s => /20\d{2}[-./]\d{1,2}[-./]\d{1,2}/.test(s)) || '';
+              const dm = rawD.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/);
+              if (dm) {
+                detectedDate = `${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;
+                hasExplicitDate = true;
+              } else {
+                const md = rawD.match(/(\d{1,2})[-./월]\s*(\d{1,2})/);
+                if (md && Number(md[1]) >= 1 && Number(md[1]) <= 12 && Number(md[2]) >= 1 && Number(md[2]) <= 31) {
+                  detectedDate = `${new Date().getFullYear()}-${md[1].padStart(2,'0')}-${md[2].padStart(2,'0')}`;
+                  hasExplicitDate = true;
+                }
+              }
+            }
+            const d = resolveImportDate(detectedDate, hasExplicitDate);
 
             const memo = (idxMemo >= 0 ? String(r[idxMemo] || '') : '') || (idxCat >= 0 ? String(r[idxCat] || '') : '') || r.map(String).find(s => /[가-힣a-zA-Z]/.test(s)) || '엑셀 내역';
             const catHint = (idxCat >= 0 ? String(r[idxCat] || '') : '') + ' ' + memo;
@@ -3178,6 +3614,18 @@
       reader.readAsArrayBuffer(file);
     }
 
+    function renderImportDateControls() {
+      document.querySelectorAll('[data-idate-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.idateMode === ui.importDateMode);
+      });
+      document.getElementById('importDateExactWrap').classList.toggle('hidden', ui.importDateMode !== 'exact');
+      document.getElementById('importDateMonthWrap').classList.toggle('hidden', ui.importDateMode !== 'month');
+      document.getElementById('importDateAutoWrap').classList.toggle('hidden', ui.importDateMode !== 'auto');
+      document.getElementById('importExactDateInput').value = ui.importExactDate || todayStr();
+      document.getElementById('chkImportForceDate').checked = ui.importForceDate;
+      document.getElementById('importMonthInput').value = ui.importMonth || ui.viewMonth;
+    }
+
     function renderImportModal() {
       const apiOk = Boolean((state.settings.apiKey || '').trim());
       document.getElementById('apiKeyWarnBox').classList.toggle('hidden', apiOk);
@@ -3186,6 +3634,7 @@
           ${esc(c.icon)} ${esc(c.name)}
         </button>
       `).join('');
+      renderImportDateControls();
       renderImportPreview();
     }
 
@@ -3193,6 +3642,10 @@
       const sec = document.getElementById('importPreviewSection');
       sec.classList.toggle('hidden', ui.importPreview.length === 0);
       document.getElementById('importPreviewCount').textContent = ui.importPreview.length;
+      const bulkDateEl = document.getElementById('importBulkDateInput');
+      if (bulkDateEl && !bulkDateEl.value) {
+        bulkDateEl.value = ui.importDateMode === 'exact' ? (ui.importExactDate || todayStr()) : (ui.importPreview[0]?.date || todayStr());
+      }
 
       document.getElementById('importBulkCardChips').innerHTML = state.cards.map(c => `
         <button class="chip" data-bulk-card="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}로 통일</button>
@@ -3531,10 +3984,31 @@
 
       // Global delegate for tx edit/delete & month switching
       document.addEventListener('click', (e) => {
+        const noteBtn = e.target.closest('[data-open-note]');
+        if (noteBtn) {
+          e.stopPropagation();
+          openQuickMemoModal(noteBtn.dataset.openNote);
+          return;
+        }
+        if (ui.bulkMode) {
+          const bulkRow = e.target.closest('.tx-row.bulk-row');
+          if (bulkRow) {
+            const txId = bulkRow.dataset.txRow;
+            if (ui.bulkSelectedIds.has(txId)) ui.bulkSelectedIds.delete(txId);
+            else ui.bulkSelectedIds.add(txId);
+            const checked = ui.bulkSelectedIds.has(txId);
+            bulkRow.classList.toggle('selected', checked);
+            const chk = bulkRow.querySelector('.tx-check');
+            if (chk) chk.checked = checked;
+            renderBulkUI();
+            return;
+          }
+        }
         const mBtn = e.target.closest('[data-month-dir]');
         if (mBtn) {
           ui.viewMonth = shiftMonth(ui.viewMonth, Number(mBtn.dataset.monthDir));
           ui.analysisCatFilter = '';
+          ui.bulkSelectedIds.clear();
           renderAll();
           return;
         }
@@ -3555,6 +4029,7 @@
           document.getElementById('editTxAmt').value = tx.amount;
           document.getElementById('editTxDate').value = tx.date;
           document.getElementById('editTxMemo').value = tx.memo || '';
+          document.getElementById('editTxNote').value = tx.note || '';
           const populateEditCats = () => {
             const list = state.categories.filter(c => c.type === ui.editTxType);
             document.getElementById('editTxCat').innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
@@ -3590,6 +4065,7 @@
         tx.categoryId = document.getElementById('editTxCat').value;
         tx.cardId = document.getElementById('editTxCard').value;
         tx.memo = document.getElementById('editTxMemo').value.trim();
+        tx.note = document.getElementById('editTxNote').value.trim();
         saveState(); renderAll(); closeModal('modalEditTx');
         showToast('내역을 수정했습니다');
       });
@@ -3778,6 +4254,30 @@
         ui.importCardId = btn.dataset.impCard;
         renderImportModal();
       });
+      document.querySelectorAll('[data-idate-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.importDateMode = btn.dataset.idateMode;
+          renderImportDateControls();
+        });
+      });
+      document.getElementById('importExactDateInput').addEventListener('change', (e) => {
+        ui.importExactDate = e.target.value || todayStr();
+        const bulkDateEl = document.getElementById('importBulkDateInput');
+        if (bulkDateEl) bulkDateEl.value = ui.importExactDate;
+      });
+      document.getElementById('chkImportForceDate').addEventListener('change', (e) => {
+        ui.importForceDate = e.target.checked;
+      });
+      document.getElementById('importMonthInput').addEventListener('change', (e) => {
+        ui.importMonth = e.target.value || ui.viewMonth;
+      });
+      document.getElementById('btnApplyImportBulkDate').addEventListener('click', () => {
+        const val = document.getElementById('importBulkDateInput').value;
+        if (!val) return showToast('변경할 날짜를 선택해 주세요');
+        ui.importPreview.forEach(item => { item.date = val; });
+        renderImportPreview();
+        showToast(`📅 추출된 전체 내역 날짜를 ${val}로 변경했습니다`);
+      });
       document.querySelectorAll('[data-itab]').forEach(btn => {
         btn.addEventListener('click', () => {
           const tab = btn.dataset.itab;
@@ -3810,7 +4310,7 @@
       });
       document.getElementById('btnParseMemo').addEventListener('click', () => {
         const txt = document.getElementById('memoPasteInput').value;
-        const parsed = parseMemoTextLocally(txt, ui.importCardId);
+        const parsed = parseMemoTextLocally(txt, ui.importCardId, true);
         if (!parsed.length) return showToast('인식된 내역이 없습니다. 금액이 포함되었는지 확인해 주세요.');
         ui.importPreview = [...ui.importPreview, ...parsed];
         renderImportPreview();
@@ -3999,7 +4499,7 @@
         e.target.value = '';
       });
       document.getElementById('btnExportCsv').addEventListener('click', () => {
-        const rows = [['날짜','구분','카테고리','결제수단','메모','금액']];
+        const rows = [['날짜','구분','카테고리','결제수단','항목명','상세메모','금액']];
         state.transactions.forEach(t => {
           rows.push([
             t.date,
@@ -4007,6 +4507,7 @@
             getCat(t.categoryId).name,
             getCard(t.cardId).name,
             `"${(t.memo || '').replace(/"/g, '""')}"`,
+            `"${(t.note || '').replace(/"/g, '""')}"`,
             t.amount
           ]);
         });
@@ -4095,6 +4596,156 @@
       });
       document.querySelectorAll('[data-ai-quick]').forEach(btn => {
         btn.addEventListener('click', () => handleAiChatSend(btn.dataset.aiQuick));
+      });
+
+      // Multi-select Bulk Edit interactions (Page 1 & Page 4)
+      const toggleBulkMode = () => {
+        if (ui.bulkMode) {
+          exitBulkMode(true);
+        } else {
+          ui.bulkMode = true;
+          ui.bulkSelectedIds.clear();
+          renderAnalysisListOnly();
+          renderCardsPage();
+          renderBulkUI();
+        }
+      };
+      document.getElementById('btnToggleBulk1').addEventListener('click', toggleBulkMode);
+      document.getElementById('btnToggleBulk4').addEventListener('click', toggleBulkMode);
+
+      const toggleBulkSelectAll = () => {
+        const visIds = getActiveBulkVisibleIds();
+        if (!visIds.length) return;
+        const allSelected = visIds.every(id => ui.bulkSelectedIds.has(id));
+        if (allSelected) {
+          visIds.forEach(id => ui.bulkSelectedIds.delete(id));
+        } else {
+          visIds.forEach(id => ui.bulkSelectedIds.add(id));
+        }
+        renderAnalysisListOnly();
+        renderCardsPage();
+      };
+      document.getElementById('btnBulkSelectAll1').addEventListener('click', toggleBulkSelectAll);
+      document.getElementById('btnBulkSelectAll4').addEventListener('click', toggleBulkSelectAll);
+
+      document.getElementById('btnBulkClearSel').addEventListener('click', () => {
+        ui.bulkSelectedIds.clear();
+        renderAnalysisListOnly();
+        renderCardsPage();
+      });
+      document.getElementById('btnBulkExit').addEventListener('click', () => exitBulkMode(true));
+      document.getElementById('btnClearBulkDate').addEventListener('click', () => {
+        document.getElementById('bulkDateInput').value = '';
+      });
+
+      document.getElementById('btnBulkApply').addEventListener('click', () => {
+        const count = ui.bulkSelectedIds.size;
+        if (count === 0) return showToast('먼저 수정할 내역을 체크해 주세요');
+        const newDate = document.getElementById('bulkDateInput').value;
+        const newCatId = document.getElementById('bulkCatSelect').value;
+        const newCardId = document.getElementById('bulkCardSelect').value;
+        if (!newDate && !newCatId && !newCardId) {
+          return showToast('변경할 날짜, 카테고리 또는 결제수단을 선택해 주세요');
+        }
+        const catObj = newCatId ? getCat(newCatId) : null;
+        state.transactions.forEach(tx => {
+          if (!ui.bulkSelectedIds.has(tx.id)) return;
+          if (newDate) tx.date = newDate;
+          if (newCatId) {
+            tx.categoryId = newCatId;
+            if (catObj && catObj.type) tx.type = catObj.type;
+          }
+          if (newCardId) tx.cardId = newCardId;
+        });
+        ui.bulkSelectedIds.clear();
+        document.getElementById('bulkDateInput').value = '';
+        document.getElementById('bulkCatSelect').value = '';
+        document.getElementById('bulkCardSelect').value = '';
+        saveState();
+        renderAll();
+        showToast(`✅ ${count}건이 한 번에 수정되었습니다`);
+      });
+
+      document.getElementById('btnBulkDelete').addEventListener('click', () => {
+        const count = ui.bulkSelectedIds.size;
+        if (count === 0) return showToast('삭제할 내역을 먼저 체크해 주세요');
+        if (!confirm(`선택한 ${count}건의 내역을 모두 삭제할까요?`)) return;
+        state.transactions = state.transactions.filter(t => !ui.bulkSelectedIds.has(t.id));
+        ui.bulkSelectedIds.clear();
+        saveState();
+        renderAll();
+        showToast(`🗑️ ${count}건이 삭제되었습니다`);
+      });
+
+      // Quick Memo Modal interactions
+      const quickMemoTa = document.getElementById('quickMemoText');
+      quickMemoTa.addEventListener('input', () => {
+        document.getElementById('quickMemoCounter').textContent = `${quickMemoTa.value.length} / 200`;
+      });
+      document.getElementById('btnSaveQuickMemo').addEventListener('click', () => {
+        const tx = state.transactions.find(t => t.id === ui.quickMemoTxId);
+        if (!tx) return;
+        tx.note = quickMemoTa.value.trim();
+        saveState();
+        renderAll();
+        closeModal('modalQuickMemo');
+        showToast(tx.note ? '📝 메모가 저장되었습니다' : '메모가 비워졌습니다');
+      });
+      document.getElementById('btnClearQuickMemo').addEventListener('click', () => {
+        const tx = state.transactions.find(t => t.id === ui.quickMemoTxId);
+        if (!tx) return;
+        tx.note = '';
+        quickMemoTa.value = '';
+        saveState();
+        renderAll();
+        closeModal('modalQuickMemo');
+        showToast('메모를 지웠습니다');
+      });
+
+      // Delegated Long-Press on any .tx-row to open Quick Memo (zero per-row listeners, scroll-safe)
+      let lpTimer = null;
+      let lpPressClassTimer = null;
+      let lpRow = null;
+      let lpStartX = 0;
+      let lpStartY = 0;
+      const cancelLongPress = () => {
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        if (lpPressClassTimer) { clearTimeout(lpPressClassTimer); lpPressClassTimer = null; }
+        if (lpRow) { lpRow.classList.remove('pressing'); lpRow = null; }
+      };
+      document.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        const row = e.target.closest('.tx-row[data-tx-row]');
+        if (!row) return;
+        if (ui.bulkMode && row.classList.contains('bulk-row')) return;
+        if (e.target.closest('button, input, select, label, a')) return;
+        cancelLongPress();
+        lpRow = row;
+        lpStartX = e.clientX;
+        lpStartY = e.clientY;
+        const txId = row.dataset.txRow;
+        lpPressClassTimer = setTimeout(() => {
+          if (lpRow === row) row.classList.add('pressing');
+        }, 120);
+        lpTimer = setTimeout(() => {
+          cancelLongPress();
+          if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) {} }
+          openQuickMemoModal(txId);
+        }, 420);
+      }, { passive: true });
+      document.addEventListener('pointermove', (e) => {
+        if (!lpTimer) return;
+        if (Math.hypot(e.clientX - lpStartX, e.clientY - lpStartY) > 10) {
+          cancelLongPress();
+        }
+      }, { passive: true });
+      document.addEventListener('pointerup', cancelLongPress, { passive: true });
+      document.addEventListener('pointercancel', cancelLongPress, { passive: true });
+      document.addEventListener('scroll', cancelLongPress, { passive: true, capture: true });
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.tx-row[data-tx-row]')) {
+          e.preventDefault();
+        }
       });
     }
 
