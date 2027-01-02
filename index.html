@@ -78,8 +78,8 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html {
       margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      height: -webkit-fill-available;
+      width: 100%;
+      height: 100%;
       background: var(--bg);
       overflow: hidden;
       overscroll-behavior: none;
@@ -88,9 +88,7 @@
     body {
       margin: 0; padding: 0;
       width: 100%;
-      height: 100%;
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
+      height: var(--app-h, 100dvh);
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
@@ -105,11 +103,10 @@
     }
 
     .app-shell {
-      position: fixed;
-      top: 0; right: 0; bottom: 0; left: 0;
+      position: relative;
       width: 100%;
       max-width: 560px;
-      height: 100%;
+      height: var(--app-h, 100dvh);
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -225,72 +222,78 @@
     }
     .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* ===== Swipe Container ===== */
+    /* ===== Locked Full-Bleed Page Container (Zero Horizontal Drift / Zero Next-Page Peeking) ===== */
     .pager {
+      position: relative;
       flex: 1;
-      display: flex;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .pager::-webkit-scrollbar { display: none; }
-    .pager.swipe-locked {
-      overflow-x: hidden !important;
-      touch-action: pan-y !important;
-    }
-    .page {
-      flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
+      overflow: hidden;
+    }
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       overflow-y: auto;
+      overflow-x: hidden;
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 14px 24px;
+      scrollbar-width: none;
+      padding: 10px 14px calc(var(--safe-bottom) + 92px);
+      display: none;
     }
+    .page::-webkit-scrollbar { display: none; }
+    .page.active {
+      display: block;
+      animation: pageFadeIn 0.16s ease;
+    }
+    @keyframes pageFadeIn { from { opacity: 0.72; } to { opacity: 1; } }
 
-    /* ===== Docked Apple Liquid Glass Capsule Bottom Tab Bar (Flush bottom, zero iOS gap/overlap) ===== */
+    /* ===== Floating Translucent Apple Liquid Glass Capsule Over Full-Bleed Content (Exact Mockup 2) ===== */
     .bottom-nav-wrap {
-      flex-shrink: 0;
-      position: relative;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 45;
-      width: 100%;
-      background: var(--bg);
-      border-top: 1px solid var(--hairline);
-      padding: 6px 12px calc(var(--safe-bottom) + 6px);
+      pointer-events: none;
+      padding: 16px 14px max(16px, calc(var(--safe-bottom) - 12px));
+      background: linear-gradient(180deg, rgba(11, 12, 14, 0) 0%, rgba(11, 12, 14, 0.30) 48%, rgba(11, 12, 14, 0.70) 100%);
+    }
+    html[data-theme="light"] .bottom-nav-wrap {
+      background: linear-gradient(180deg, rgba(242, 244, 247, 0) 0%, rgba(242, 244, 247, 0.42) 50%, rgba(242, 244, 247, 0.82) 100%);
     }
     .bottom-nav {
       pointer-events: auto;
       position: relative;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 4px;
-      border-radius: 28px;
-      background: var(--glass-bg);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      padding: 5px;
+      border-radius: 30px;
+      background: rgba(36, 38, 44, 0.56);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     html[data-theme="light"] .bottom-nav {
-      border-color: rgba(15, 23, 42, 0.1);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.70);
+      border-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
     }
     .nav-pill-bg {
       position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc((100% - 8px) / 5);
-      border-radius: 24px;
-      background: radial-gradient(circle at 50% 35%, rgba(91, 164, 248, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%);
-      border: 1px solid rgba(124, 227, 246, 0.26);
-      box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 5);
+      border-radius: 25px;
+      background: radial-gradient(circle at 50% 35%, rgba(91, 164, 248, 0.30) 0%, rgba(255, 255, 255, 0.10) 100%);
+      border: 1px solid rgba(124, 227, 246, 0.28);
+      box-shadow: 0 4px 16px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       will-change: transform;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       z-index: 1;
     }
@@ -1734,7 +1737,8 @@
     /* Modals (Top-anchored floating card: zero iOS keyboard jump) */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
+      min-height: var(--app-h, 100dvh);
       background: rgba(2, 5, 12, 0.78);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
@@ -2016,7 +2020,7 @@
         </div>
         <div class="brand">
           <div class="brand-title">초간편 AI 가계부</div>
-          <span class="version-pill" id="headerVersionBadge">v2.3</span>
+          <span class="version-pill" id="headerVersionBadge">v2.4</span>
         </div>
         <div class="header-actions">
           <button type="button" class="icon-btn" id="btnOpenAiChat" title="AI 비서" aria-label="AI 비서">
@@ -2036,7 +2040,7 @@
     <div class="app-stage">
     <main class="pager" id="pager">
       <!-- PAGE 0: 빠른입력 (Reference Image 2 Minimal Flow + Apple iOS Dark Glass) -->
-      <section class="page" id="page0">
+      <section class="page active" id="page0">
         <!-- Hero Entry Card: Type Toggle -> Date -> Big Centered Amount -> Card Pill Rail -->
         <div class="entry-hero-card">
           <div class="entry-type-pill">
@@ -2697,7 +2701,7 @@
   <div class="modal-backdrop" id="modalSettings">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v2.3</span></div>
+        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v2.4</span></div>
         <button class="modal-close" data-close="modalSettings">✕</button>
       </div>
       <div class="modal-body">
@@ -2711,7 +2715,7 @@
         <div class="card" style="padding:12px;margin-bottom:12px;border-color:rgba(56,189,248,0.32);">
           <div class="card-title-row" style="margin-bottom:6px;">
             <div style="font-size:13.5px;font-weight:800;">🔄 앱 최신 버전 새로고침</div>
-            <span class="new-pill" id="settingsCurrentVerPill">v2.3</span>
+            <span class="new-pill" id="settingsCurrentVerPill">v2.4</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:9px;line-height:1.45;">
             홈 화면 아이콘을 삭제하지 않고 GitHub의 최신 버전을 바로 불러옵니다. (기존 가계부 기록·설정은 그대로 유지됩니다)
@@ -2936,7 +2940,7 @@
     }
 
     /* ===== 2. Constants & Defaults ===== */
-    const APP_VERSION = 'v2.3';
+    const APP_VERSION = 'v2.4';
     const STORAGE_KEY = 'ai_budget_standalone_v1';
     const IDB_NAME = 'AIBudgetStandaloneDB';
     const IDB_STORE = 'kv';
@@ -3239,6 +3243,24 @@
       el.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function syncFullScreenHeight(force = false) {
+      try {
+        const active = document.activeElement;
+        if (!force && active && isTextEntryEl(active)) return;
+        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        const isPortrait = window.innerHeight >= window.innerWidth;
+        let h = window.innerHeight || document.documentElement.clientHeight || 0;
+        // Fix iOS Standalone PWA black-translucent WebKit bug where innerHeight = screen.height - safeTop (~59px short)
+        if (isStandalone && isPortrait && window.screen && window.screen.height > h && (window.screen.height - h) <= 120) {
+          h = window.screen.height;
+        }
+        if (h > 300) {
+          document.documentElement.style.setProperty('--app-h', `${h}px`);
+          document.documentElement.style.height = `${h}px`;
+        }
+      } catch (e) {}
     }
 
     function resetViewportScroll() {
@@ -3544,15 +3566,17 @@
       });
     }
 
-    /* ===== 7. Pager & Real-Time Swipe Sync (Floating Capsule Bottom Nav) ===== */
+    /* ===== 7. Locked Zero-Drift Page Switcher + Intentional Swipe (Floating Liquid Glass Capsule) ===== */
     const pager = document.getElementById('pager');
+    const pages = Array.from(pager.querySelectorAll(':scope > .page'));
     const tabIndicator = document.getElementById('tabIndicator');
     const tabBtns = Array.from(document.querySelectorAll('#bottomNav .tab-btn'));
 
     function syncPagerUI(exactIdx) {
-      const clamped = Math.max(0, Math.min(4, exactIdx));
-      tabIndicator.style.transform = `translateX(${clamped * 100}%)`;
-      const activeIdx = Math.round(clamped);
+      const activeIdx = Math.max(0, Math.min(4, Math.round(exactIdx)));
+      tabIndicator.style.transform = `translateX(${activeIdx * 100}%)`;
+      pages.forEach((p, i) => p.classList.toggle('active', i === activeIdx));
+      tabBtns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
       if (activeIdx !== ui.page) {
         ui.page = activeIdx;
         if (ui.bulkMode && activeIdx !== 1 && activeIdx !== 4) {
@@ -3561,17 +3585,30 @@
           renderBulkUI();
         }
       }
-      tabBtns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
     }
 
-    let rafScroll = null;
-    pager.addEventListener('scroll', () => {
-      if (rafScroll) return;
-      rafScroll = requestAnimationFrame(() => {
-        rafScroll = null;
-        const w = pager.clientWidth || 1;
-        syncPagerUI(pager.scrollLeft / w);
-      });
+    // Strict intentional horizontal swipe (never drifts mid-page, ignores horizontal chip/card rails)
+    let swStartX = 0, swStartY = 0, swIgnore = true;
+    pager.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || ui.detailOpen || document.querySelector('.modal-backdrop.open')) {
+        swIgnore = true; return;
+      }
+      if (e.target && e.target.closest && e.target.closest('.card-rail-pill, .chips-scroll, .cards-slider, .quick-strip-row, input, select, textarea')) {
+        swIgnore = true; return;
+      }
+      swIgnore = false;
+      swStartX = e.touches[0].clientX;
+      swStartY = e.touches[0].clientY;
+    }, { passive: true });
+    pager.addEventListener('touchend', (e) => {
+      if (swIgnore || !e.changedTouches || !e.changedTouches.length) return;
+      swIgnore = true;
+      const dx = e.changedTouches[0].clientX - swStartX;
+      const dy = e.changedTouches[0].clientY - swStartY;
+      if (Math.abs(dx) >= 72 && Math.abs(dx) > Math.abs(dy) * 2.2) {
+        const next = dx < 0 ? ui.page + 1 : ui.page - 1;
+        if (next >= 0 && next <= 4) goToPage(next);
+      }
     }, { passive: true });
 
     function openDetailView(catId = '', opts = {}) {
@@ -3605,7 +3642,6 @@
       }
       const changed = target !== ui.page;
       ui.page = target;
-      pager.scrollTo({ left: target * pager.clientWidth, behavior: opts.instant ? 'auto' : 'smooth' });
       syncPagerUI(target);
       if (changed && ui.bulkMode) {
         if (target !== 1 && target !== 4) exitBulkMode(true);
@@ -3622,9 +3658,12 @@
       goToPage(target);
     }));
     window.addEventListener('resize', () => {
-      pager.scrollTo({ left: ui.page * pager.clientWidth, behavior: 'auto' });
+      syncFullScreenHeight(false);
       syncPagerUI(ui.page);
       syncQuickAmountUI();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => { syncFullScreenHeight(true); syncQuickAmountUI(); }, 220);
     });
 
     /* ===== 8. Helpers for Lookups & Filtering ===== */
@@ -6784,14 +6823,15 @@
       bindEvents();
       renderAll();
       updateEnvStatus();
-      pager.scrollLeft = 0;
+      syncFullScreenHeight(true);
       syncPagerUI(0);
       syncQuickAmountUI();
       requestAnimationFrame(() => {
-        pager.scrollLeft = 0;
+        syncFullScreenHeight(true);
         syncPagerUI(0);
         syncQuickAmountUI();
       });
+      setTimeout(() => syncFullScreenHeight(true), 250);
       if (/[?&]v=\d+/.test(window.location.search)) {
         try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
         showToast(`✅ ${APP_VERSION} 최신 버전으로 새로고침 완료`);
