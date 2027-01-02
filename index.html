@@ -96,6 +96,19 @@
       overscroll-behavior: none;
       touch-action: manipulation;
       -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    button, .app-shell, .modal-sheet, .modal-head, .modal-body, .primary-btn, .secondary-btn, .danger-btn, .tab-btn, .rail-chip, .clean-cat-item, .dash-tx-row, .toss-tx-row, .tx-row, .seg-cat-row, .wallet-card, .hero-glass-card {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, .chat-msg {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     .tabular, .amount-input, .hero-amt-input, .stat-val, .tx-amt, .hero-amount, .seg-cat-amt, .cal-amt, .data-table td, .import-sum-pill, .tx-date-sum, .dash-tx-amt, .toss-tx-amt {
@@ -222,7 +235,7 @@
     }
     .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* ===== Locked Full-Bleed Page Container (Zero Horizontal Drift / Zero Next-Page Peeking) ===== */
+    /* ===== Native iOS 1:1 Slide Track (Silky Spring Swipe + Strict Axis Lock, Zero Drift) ===== */
     .pager {
       position: relative;
       flex: 1;
@@ -230,9 +243,20 @@
       height: 100%;
       overflow: hidden;
     }
+    .pager-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pager-track.dragging,
+    .nav-pill-bg.dragging {
+      transition: none !important;
+    }
     .page {
-      position: absolute;
-      inset: 0;
+      flex: 0 0 100%;
       width: 100%;
       height: 100%;
       overflow-y: auto;
@@ -241,14 +265,8 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       padding: 10px 14px calc(var(--safe-bottom) + 92px);
-      display: none;
     }
     .page::-webkit-scrollbar { display: none; }
-    .page.active {
-      display: block;
-      animation: pageFadeIn 0.16s ease;
-    }
-    @keyframes pageFadeIn { from { opacity: 0.72; } to { opacity: 1; } }
 
     /* ===== Floating Translucent Apple Liquid Glass Capsule Over Full-Bleed Content (Exact Mockup 2) ===== */
     .bottom-nav-wrap {
@@ -677,12 +695,25 @@
       gap: 5px;
     }
     .dash-tx-sub {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
       font-size: 11.5px;
       color: var(--text-muted);
       margin-top: 2px;
-      white-space: nowrap;
+      min-width: 0;
+    }
+    .dash-tx-sub-cat {
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .dash-tx-sub-date {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-sub);
+      font-weight: 600;
     }
     .dash-tx-right { text-align: right; flex-shrink: 0; }
     .dash-tx-amt { font-size: 14.5px; font-weight: 800; color: var(--text); }
@@ -2020,7 +2051,7 @@
         </div>
         <div class="brand">
           <div class="brand-title">초간편 AI 가계부</div>
-          <span class="version-pill" id="headerVersionBadge">v2.4</span>
+          <span class="version-pill" id="headerVersionBadge">v2.5</span>
         </div>
         <div class="header-actions">
           <button type="button" class="icon-btn" id="btnOpenAiChat" title="AI 비서" aria-label="AI 비서">
@@ -2039,6 +2070,7 @@
     <!-- Main Scrollable Stage (strictly bounded above bottom dock) -->
     <div class="app-stage">
     <main class="pager" id="pager">
+      <div class="pager-track" id="pagerTrack">
       <!-- PAGE 0: 빠른입력 (Reference Image 2 Minimal Flow + Apple iOS Dark Glass) -->
       <section class="page active" id="page0">
         <!-- Hero Entry Card: Type Toggle -> Date -> Big Centered Amount -> Card Pill Rail -->
@@ -2358,6 +2390,7 @@
           <div id="cardTxGroupedList"></div>
         </div>
       </section>
+      </div>
     </main>
     </div>
 
@@ -2701,7 +2734,7 @@
   <div class="modal-backdrop" id="modalSettings">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v2.4</span></div>
+        <div class="modal-title">⚙️ 앱 설정 <span class="new-pill" id="appVersionBadge">v2.5</span></div>
         <button class="modal-close" data-close="modalSettings">✕</button>
       </div>
       <div class="modal-body">
@@ -2715,7 +2748,7 @@
         <div class="card" style="padding:12px;margin-bottom:12px;border-color:rgba(56,189,248,0.32);">
           <div class="card-title-row" style="margin-bottom:6px;">
             <div style="font-size:13.5px;font-weight:800;">🔄 앱 최신 버전 새로고침</div>
-            <span class="new-pill" id="settingsCurrentVerPill">v2.4</span>
+            <span class="new-pill" id="settingsCurrentVerPill">v2.5</span>
           </div>
           <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:9px;line-height:1.45;">
             홈 화면 아이콘을 삭제하지 않고 GitHub의 최신 버전을 바로 불러옵니다. (기존 가계부 기록·설정은 그대로 유지됩니다)
@@ -2940,7 +2973,7 @@
     }
 
     /* ===== 2. Constants & Defaults ===== */
-    const APP_VERSION = 'v2.4';
+    const APP_VERSION = 'v2.5';
     const STORAGE_KEY = 'ai_budget_standalone_v1';
     const IDB_NAME = 'AIBudgetStandaloneDB';
     const IDB_STORE = 'kv';
@@ -3566,17 +3599,31 @@
       });
     }
 
-    /* ===== 7. Locked Zero-Drift Page Switcher + Intentional Swipe (Floating Liquid Glass Capsule) ===== */
+    /* ===== 7. Silky iOS 1:1 Finger-Tracking Slide Pager (Strict Axis Lock, Zero Drift) ===== */
     const pager = document.getElementById('pager');
-    const pages = Array.from(pager.querySelectorAll(':scope > .page'));
+    const pagerTrack = document.getElementById('pagerTrack');
+    const pages = Array.from(pagerTrack.querySelectorAll(':scope > .page'));
     const tabIndicator = document.getElementById('tabIndicator');
     const tabBtns = Array.from(document.querySelectorAll('#bottomNav .tab-btn'));
 
-    function syncPagerUI(exactIdx) {
+    function syncPagerUI(exactIdx, instant = false) {
       const activeIdx = Math.max(0, Math.min(4, Math.round(exactIdx)));
+      if (instant) {
+        pagerTrack.classList.add('dragging');
+        tabIndicator.classList.add('dragging');
+      } else {
+        pagerTrack.classList.remove('dragging');
+        tabIndicator.classList.remove('dragging');
+      }
+      pagerTrack.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
       tabIndicator.style.transform = `translateX(${activeIdx * 100}%)`;
       pages.forEach((p, i) => p.classList.toggle('active', i === activeIdx));
       tabBtns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+      if (instant) {
+        void pagerTrack.offsetWidth;
+        pagerTrack.classList.remove('dragging');
+        tabIndicator.classList.remove('dragging');
+      }
       if (activeIdx !== ui.page) {
         ui.page = activeIdx;
         if (ui.bulkMode && activeIdx !== 1 && activeIdx !== 4) {
@@ -3587,29 +3634,88 @@
       }
     }
 
-    // Strict intentional horizontal swipe (never drifts mid-page, ignores horizontal chip/card rails)
-    let swStartX = 0, swStartY = 0, swIgnore = true;
+    // 1:1 iOS rubber-band swipe with strict vertical-scroll lock & inner rail exclusion
+    let swStartX = 0, swStartY = 0, swStartTime = 0, swWidth = 390;
+    let swAxis = null, swIgnore = true, swDragging = false, swLastDx = 0;
+
+    function finishPagerSwipe(cancelled = false) {
+      if (!swDragging) {
+        swIgnore = true;
+        swAxis = null;
+        return;
+      }
+      const dx = swLastDx;
+      const elapsed = Math.max(1, Date.now() - swStartTime);
+      const velocity = Math.abs(dx) / elapsed;
+      swDragging = false;
+      swIgnore = true;
+      swAxis = null;
+      swLastDx = 0;
+      pagerTrack.classList.remove('dragging');
+      tabIndicator.classList.remove('dragging');
+
+      let target = ui.page;
+      if (!cancelled) {
+        const passedDist = Math.abs(dx) > swWidth * 0.20;
+        const passedFlick = velocity > 0.32 && Math.abs(dx) > 30;
+        if (passedDist || passedFlick) {
+          if (dx < 0 && ui.page < 4) target = ui.page + 1;
+          else if (dx > 0 && ui.page > 0) target = ui.page - 1;
+        }
+      }
+      goToPage(target);
+    }
+
     pager.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1 || ui.detailOpen || document.querySelector('.modal-backdrop.open')) {
-        swIgnore = true; return;
+        swIgnore = true; swAxis = null; return;
       }
       if (e.target && e.target.closest && e.target.closest('.card-rail-pill, .chips-scroll, .cards-slider, .quick-strip-row, input, select, textarea')) {
-        swIgnore = true; return;
+        swIgnore = true; swAxis = null; return;
       }
       swIgnore = false;
+      swAxis = null;
+      swDragging = false;
+      swLastDx = 0;
       swStartX = e.touches[0].clientX;
       swStartY = e.touches[0].clientY;
+      swStartTime = Date.now();
+      swWidth = pager.clientWidth || window.innerWidth || 390;
     }, { passive: true });
-    pager.addEventListener('touchend', (e) => {
-      if (swIgnore || !e.changedTouches || !e.changedTouches.length) return;
-      swIgnore = true;
-      const dx = e.changedTouches[0].clientX - swStartX;
-      const dy = e.changedTouches[0].clientY - swStartY;
-      if (Math.abs(dx) >= 72 && Math.abs(dx) > Math.abs(dy) * 2.2) {
-        const next = dx < 0 ? ui.page + 1 : ui.page - 1;
-        if (next >= 0 && next <= 4) goToPage(next);
+
+    pager.addEventListener('touchmove', (e) => {
+      if (swIgnore || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - swStartX;
+      const dy = e.touches[0].clientY - swStartY;
+
+      if (!swAxis) {
+        if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+        if (Math.abs(dy) * 1.1 >= Math.abs(dx)) {
+          swAxis = 'y';
+          return;
+        }
+        swAxis = 'x';
+        swDragging = true;
+        pagerTrack.classList.add('dragging');
+        tabIndicator.classList.add('dragging');
       }
-    }, { passive: true });
+
+      if (swAxis === 'x') {
+        e.preventDefault();
+        let effDx = dx;
+        if ((ui.page === 0 && dx > 0) || (ui.page === 4 && dx < 0)) {
+          effDx = dx * 0.24; // iOS edge rubber-band
+        }
+        swLastDx = effDx;
+        const basePx = -ui.page * swWidth;
+        pagerTrack.style.transform = `translate3d(${(basePx + effDx).toFixed(1)}px, 0, 0)`;
+        const exactIdx = Math.max(0, Math.min(4, ui.page - (effDx / swWidth)));
+        tabIndicator.style.transform = `translateX(${(exactIdx * 100).toFixed(2)}%)`;
+      }
+    }, { passive: false });
+
+    pager.addEventListener('touchend', () => finishPagerSwipe(false), { passive: true });
+    pager.addEventListener('touchcancel', () => finishPagerSwipe(true), { passive: true });
 
     function openDetailView(catId = '', opts = {}) {
       if (catId !== undefined) ui.analysisCatFilter = catId || '';
@@ -3642,7 +3748,7 @@
       }
       const changed = target !== ui.page;
       ui.page = target;
-      syncPagerUI(target);
+      syncPagerUI(target, Boolean(opts.instant));
       if (changed && ui.bulkMode) {
         if (target !== 1 && target !== 4) exitBulkMode(true);
         else renderBulkUI();
@@ -3659,7 +3765,7 @@
     }));
     window.addEventListener('resize', () => {
       syncFullScreenHeight(false);
-      syncPagerUI(ui.page);
+      syncPagerUI(ui.page, true);
       syncQuickAmountUI();
     });
     window.addEventListener('orientationchange', () => {
@@ -3800,8 +3906,8 @@
       const card = getCard(tx.cardId);
       const isExp = tx.type !== 'income';
       const tm = fmtTxTime(tx);
+      const dateDisp = (tx.date || '').replace(/-/g, '.');
       const hasNote = Boolean(tx.note && String(tx.note).trim());
-      const subBits = [cat.name, tm || tx.date.slice(5).replace('-', '.')];
       return `
         <div class="dash-tx-row tx-row-pressable" data-tx-row="${esc(tx.id)}" data-tap-edit="${esc(tx.id)}">
           <div class="dash-tx-ico ${cardIconClass(cat.emoji)}" style="background:${cat.color}26;">${esc(cat.emoji)}</div>
@@ -3810,7 +3916,12 @@
               <span style="overflow:hidden;text-overflow:ellipsis;">${esc(tx.memo || cat.name)}</span>
               ${hasNote ? `<button type="button" class="note-badge" data-open-note="${esc(tx.id)}" title="메모 보기/수정" aria-label="메모 보기">${NOTE_ICON_SVG}</button>` : ''}
             </div>
-            <div class="dash-tx-sub">${esc(subBits.join(' · '))}</div>
+            <div class="dash-tx-sub">
+              <span class="dash-tx-sub-cat">${esc(cat.name)}</span>
+              <span style="flex-shrink:0;opacity:0.55;">·</span>
+              <span class="dash-tx-sub-date">${esc(dateDisp)}</span>
+              ${tm ? `<span class="tx-time">${esc(tm)}</span>` : ''}
+            </div>
           </div>
           <div class="dash-tx-right">
             <div class="dash-tx-amt ${isExp ? '' : 'inc'}">${isExp ? '-' : '+'}${fmtWonDash(tx.amount)}</div>
@@ -3852,8 +3963,9 @@
                 const hasNote = Boolean(noteText);
                 const tm = fmtTxTime(tx);
                 const subLabel = hasNote
-                  ? `${noteText} · ${card.name}${tm ? ' · ' + tm : ''}`
-                  : `${card.name}${tm ? ' · ' + tm : ''}`;
+                  ? `${noteText} · ${card.name}`
+                  : `${card.name}`;
+                const tmBadge = tm ? `<span class="tx-time" style="flex-shrink:0;">${esc(tm)}</span>` : '';
                 return `
                   <div class="toss-tx-row ${selectable ? 'bulk-row' : ''} ${isChecked ? 'selected' : ''}" data-tx-row="${esc(tx.id)}" ${selectable ? '' : `data-tap-edit="${esc(tx.id)}"`}>
                     ${selectable ? `<input type="checkbox" class="tx-check" data-bulk-chk="${esc(tx.id)}" ${isChecked ? 'checked' : ''} />` : ''}
@@ -3863,8 +3975,8 @@
                     <div class="toss-tx-mid">
                       <div class="toss-tx-title">${esc(tx.memo || cat.name)}</div>
                       ${hasNote && !selectable
-                        ? `<button type="button" class="toss-memo-btn" data-open-note="${esc(tx.id)}"><span>💬 ${esc(subLabel)}</span></button>`
-                        : `<div class="toss-tx-sub"><span>${hasNote ? '💬 ' : ''}${esc(subLabel)}</span></div>`}
+                        ? `<button type="button" class="toss-memo-btn" data-open-note="${esc(tx.id)}"><span>💬 ${esc(subLabel)}</span>${tmBadge}</button>`
+                        : `<div class="toss-tx-sub"><span>${hasNote ? '💬 ' : ''}${esc(subLabel)}</span>${tmBadge}</div>`}
                     </div>
                     <div class="toss-tx-right">
                       <div class="toss-tx-amt ${isExp ? '' : 'inc'}">${isExp ? '-' : '+'}${fmtWon(tx.amount)}</div>
@@ -3958,7 +4070,21 @@
       }
     }
 
-    function openQuickMemoModal(txId) {
+    let pendingFocusMemo = false;
+
+    function focusQuickMemoCaret() {
+      const ta = document.getElementById('quickMemoText');
+      if (!ta) return;
+      try { window.getSelection && window.getSelection().removeAllRanges(); } catch (err) {}
+      try { ta.focus({ preventScroll: true }); } catch (err) { try { ta.focus(); } catch (e2) {} }
+      try {
+        const len = ta.value.length;
+        ta.setSelectionRange(len, len);
+      } catch (err) {}
+      resetViewportScroll();
+    }
+
+    function openQuickMemoModal(txId, opts = {}) {
       const tx = state.transactions.find(t => t.id === txId);
       if (!tx) return;
       ui.quickMemoTxId = tx.id;
@@ -3971,7 +4097,15 @@
       const ta = document.getElementById('quickMemoText');
       ta.value = tx.note || '';
       document.getElementById('quickMemoCounter').textContent = `${ta.value.length} / 200`;
+      try { window.getSelection && window.getSelection().removeAllRanges(); } catch (err) {}
       openModal('modalQuickMemo');
+      if (opts.fromLongPress) {
+        pendingFocusMemo = true;
+        focusQuickMemoCaret();
+      } else if (opts.autoFocus) {
+        pendingFocusMemo = false;
+        focusQuickMemoCaret();
+      }
     }
 
     function formatDateDotWithDow(dateStr) {
@@ -5788,7 +5922,7 @@
         const noteBtn = e.target.closest('[data-open-note]');
         if (noteBtn) {
           e.stopPropagation();
-          openQuickMemoModal(noteBtn.dataset.openNote);
+          openQuickMemoModal(noteBtn.dataset.openNote, { autoFocus: true });
           return;
         }
         const openBudgetBtn = e.target.closest('[data-open-budget]');
@@ -6705,30 +6839,50 @@
         showToast('메모를 지웠습니다');
       });
 
-      // Delegated Long-Press on any .tx-row to open Quick Memo (iOS ghost-click & modal-tap safe)
+      // Delegated Long-Press on any .tx-row to open Quick Memo (Zero blue copy block + iOS instant cursor focus)
       let lpTimer = null;
       let lpPressClassTimer = null;
       let lpRow = null;
       let lpStartX = 0;
       let lpStartY = 0;
-      let suppressNextGhostClick = false;
+      let suppressGhostUntil = 0;
       const cancelLongPress = () => {
         if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
         if (lpPressClassTimer) { clearTimeout(lpPressClassTimer); lpPressClassTimer = null; }
         if (lpRow) { lpRow.classList.remove('pressing'); lpRow = null; }
       };
+      // Block accidental native text selection handles on buttons/chrome while keeping inputs/textareas selectable
+      document.addEventListener('selectstart', (e) => {
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || (t.closest && t.closest('.chat-msg')))) return;
+        e.preventDefault();
+      });
+      // Synchronously focus quickMemo textarea inside touchend user gesture so iOS opens keyboard & blinking cursor!
+      document.addEventListener('touchend', (e) => {
+        if (!pendingFocusMemo) return;
+        pendingFocusMemo = false;
+        suppressGhostUntil = Date.now() + 320;
+        if (e.cancelable) e.preventDefault();
+        focusQuickMemoCaret();
+      }, { capture: true, passive: false });
+      document.addEventListener('pointerup', () => {
+        cancelLongPress();
+        if (pendingFocusMemo) {
+          pendingFocusMemo = false;
+          suppressGhostUntil = Date.now() + 260;
+          focusQuickMemoCaret();
+        }
+      }, { passive: true });
       document.addEventListener('click', (e) => {
-        if (suppressNextGhostClick) {
-          suppressNextGhostClick = false;
-          if (!(e.target && e.target.closest && e.target.closest('.modal-sheet'))) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
+        if (pendingFocusMemo || Date.now() < suppressGhostUntil) {
+          suppressGhostUntil = 0;
+          e.preventDefault();
+          e.stopPropagation();
         }
       }, true);
       document.addEventListener('pointerdown', (e) => {
-        // Any brand-new tap immediately clears ghost-click suppression so modal inputs respond instantly
-        suppressNextGhostClick = false;
+        // Any brand-new tap immediately clears ghost suppression so Save/Clear buttons work on first tap
+        if (!pendingFocusMemo) suppressGhostUntil = 0;
         if (e.isPrimary === false) { cancelLongPress(); return; }
         if (e.button && e.button !== 0) return;
         if (document.querySelector('.modal-backdrop.open')) return;
@@ -6746,11 +6900,11 @@
         }, 120);
         lpTimer = setTimeout(() => {
           cancelLongPress();
-          suppressNextGhostClick = true;
+          suppressGhostUntil = Date.now() + 900;
           try { window.getSelection && window.getSelection().removeAllRanges(); } catch (err) {}
           resetViewportScroll();
           if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) {} }
-          openQuickMemoModal(txId);
+          openQuickMemoModal(txId, { fromLongPress: true });
         }, 420);
       }, { passive: true });
       document.addEventListener('pointermove', (e) => {
@@ -6759,11 +6913,12 @@
           cancelLongPress();
         }
       }, { passive: true });
-      document.addEventListener('pointerup', cancelLongPress, { passive: true });
       document.addEventListener('pointercancel', cancelLongPress, { passive: true });
       document.addEventListener('scroll', cancelLongPress, { passive: true, capture: true });
       document.addEventListener('contextmenu', (e) => {
-        if (e.target.closest('[data-tx-row]')) {
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if (t && t.closest && (t.closest('[data-tx-row]') || t.closest('.modal-sheet') || t.closest('button'))) {
           e.preventDefault();
         }
       });
@@ -6824,7 +6979,7 @@
       renderAll();
       updateEnvStatus();
       syncFullScreenHeight(true);
-      syncPagerUI(0);
+      syncPagerUI(0, true);
       syncQuickAmountUI();
       requestAnimationFrame(() => {
         syncFullScreenHeight(true);
